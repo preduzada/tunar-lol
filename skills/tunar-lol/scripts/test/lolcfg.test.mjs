@@ -87,9 +87,9 @@ describe('INI', () => {
     assert.equal(out[iNovo + 1], '');
     assert.equal(out[iNovo + 2], '[Quickbinds]');
     assert.deepEqual(out.slice(-2), ['[SecaoNova]', 'Chave=7']);
-    // duplicada: as duas ocorrencias trocadas
-    assert.equal(out.filter((l) => l === 'evtCastSpell2=[z]').length, 2);
-    assert.equal(out.length, o.length + 3);
+    // duplicada: fica uma so linha, com o valor novo
+    assert.equal(out.filter((l) => l === 'evtCastSpell2=[z]').length, 1);
+    assert.equal(out.length, o.length + 2);
   });
 
   test('definir em CRLF mantem CRLF', () => {
@@ -749,5 +749,15 @@ describe('config: video so no game.cfg', () => {
     else assert.equal(L.persistedObter(docs.json.dados, 'Game.cfg', 'General', 'WindowMode'), '2');
     assert.equal(L.iniObter(docs.cfg, 'Performance', 'FrameCapType'), '8');
     assert.equal(L.verificarPlano(docs, plano).ok, true);
+  });
+});
+
+describe('duplicadas no ini', () => {
+  test('definir chave duplicada deixa uma so linha', () => {
+    const d = L.parseIni('[GameEvents]\r\nevtCastSpell2=[w]\r\nevtCastSpell1=[q]\r\nevtCastSpell2=[w]\r\n');
+    const r = L.iniDefinir(d, 'GameEvents', 'evtCastSpell2', '[w]');
+    assert.equal(r.duplicadasRemovidas, 1);
+    assert.equal(L.serializarIni(d), '[GameEvents]\r\nevtCastSpell2=[w]\r\nevtCastSpell1=[q]\r\n');
+    assert.equal(L.iniDuplicadas(d).length, 0);
   });
 });

@@ -123,15 +123,18 @@ export function iniDefinir(doc, secao, chave, valor) {
   valor = String(valor);
   const antes = iniObter(doc, secao, chave);
   let achou = false;
-  for (const l of doc.linhas) {
-    if (l.tipo === 'chave' && igual(l.secao, secao) && igual(l.chave, chave)) {
-      achou = true;
-      if (l.valor !== valor) {
-        l.bruto = `${l.prefixo ?? `${l.chave}=`}${valor}`;
-        l.valor = valor;
-      }
+  let removidas = 0;
+  // Mantem a primeira ocorrencia e remove as duplicadas (o jogo pode ignorar chave repetida).
+  doc.linhas = doc.linhas.filter((l) => {
+    if (!(l.tipo === 'chave' && igual(l.secao, secao) && igual(l.chave, chave))) return true;
+    if (achou) { removidas++; return false; }
+    achou = true;
+    if (l.valor !== valor) {
+      l.bruto = `${l.prefixo ?? `${l.chave}=`}${valor}`;
+      l.valor = valor;
     }
-  }
+    return true;
+  });
   if (!achou) {
     const nova = { tipo: 'chave', bruto: `${chave}=${valor}`, secao: null, chave, valor };
     const iSec = doc.linhas.findIndex((l) => l.tipo === 'secao' && igual(l.secao, secao));
@@ -155,8 +158,8 @@ export function iniDefinir(doc, secao, chave, valor) {
       else doc.linhas.push(cab, nova);
     }
   }
-  if (antes === valor) return null;
-  return { antes: antes ?? null, depois: valor };
+  if (antes === valor && !removidas) return null;
+  return removidas ? { antes: antes ?? null, depois: valor, duplicadasRemovidas: removidas } : { antes: antes ?? null, depois: valor };
 }
 
 // ---------------------------------------------------------------- PersistedSettings.json
