@@ -9,8 +9,8 @@ Aviso de evidência: quase ninguém mediu FPS no LoL. As recomendações abaixo 
 |---|---|---|
 | A. game.cfg (vídeo, desempenho) | Skill, por arquivo | `lolcfg.mjs aplicar` com bloco `config`. Jogo fechado. Vídeo não sincroniza com a nuvem: não precisa travar. |
 | B. Leitura do sistema (taxa do monitor, VBS, processos abertos) | Skill pode rodar | Comandos só de leitura (seção 4). Rodar e explicar o resultado. |
-| C. Ajuste do Windows por registro do usuário (HKCU, sem admin) | Usuário, com o comando que a skill mostra | A skill mostra o comando e o desfazer. Só roda ela mesma se o usuário pedir claramente. Antes, salvar o valor antigo. |
-| D. Programas de terceiros (Discord, Adrenalin/NVIDIA, RTSS, cliente do LoL) | Usuário, pelo menu deles | A skill dá o caminho do menu. Não edita arquivos desses programas. |
+| C. Ajuste do Windows por registro do usuário (HKCU, sem admin) | Skill roda, com OK do usuário | Um OK para o pacote (1 linha por ajuste + "dá para desfazer"). Antes, salvar o valor antigo (comando "Ver") num arquivo na pasta de backup da skill. |
+| D. Programas de terceiros (Discord, Adrenalin/NVIDIA, RTSS, cliente do LoL) | Skill quando houver comando seguro (fechar processo, tirar da inicialização pelo `StartupApproved` do HKCU); senão o usuário pelo menu | Não edita arquivos de configuração desses programas. Quando só der pelo menu, dê o caminho em 1 linha. |
 | E. Coisas que a skill NUNCA faz nem sugere | — | Seção 6. |
 
 ## 2. Ajustes no game.cfg (tipo A)
@@ -41,13 +41,13 @@ Como medir: Ctrl+F no jogo mostra FPS e ping. Comparar no Practice Tool ou num r
 
 Cliente (tipo D, menu do cliente > Configurações > Geral): "Modo de baixo desempenho" se o cliente engasgar; "Fechar cliente durante a partida" ajuda PC com pouca RAM (custo: fim de partida demora mais). Fonte: Riot (01/05/2024).
 
-## 3. Ajustes do Windows (tipo C, comandos para o usuário)
+## 3. Ajustes do Windows (tipo C, a skill roda com OK)
 
 Regras:
 - Rodar no PowerShell normal (sem admin). Todos mexem só no usuário atual (HKCU).
 - Antes de mudar, mostrar o valor atual com o comando "Ver".
-- Um ajuste por vez. Testar uma partida. Se piorar, usar "Desfazer".
-- Caminho pelo menu do Windows vem primeiro; o comando é alternativa.
+- Pode aplicar o pacote aprovado de uma vez. Se o usuário disser que piorou, rodar o "Desfazer" do item.
+- A skill roda o comando; caminho pelo menu só se o usuário preferir fazer à mão.
 
 ### 3.1 Desligar gravação em segundo plano (Game DVR / Xbox)
 Por quê: a Riot lista Game DVR entre os overlays que atrapalham (Riot Support "Disabling Overlays", 20/05/2026).

@@ -761,3 +761,22 @@ describe('duplicadas no ini', () => {
     assert.equal(L.iniDuplicadas(d).length, 0);
   });
 });
+
+describe('fechar', () => {
+  test('partida em andamento: recusa e nao fecha', () => {
+    let chamou = false;
+    assert.throws(() => L.cmdFechar({}, { detectarJogo: () => ({ abertos: ['League of Legends.exe', 'LeagueClientUx.exe'], verificado: true }), fecharCliente: () => { chamou = true; } }), (e) => e.codigo === 2);
+    assert.equal(chamou, false);
+  });
+  test('so cliente: fecha e confere', () => {
+    let n = 0;
+    const r = L.cmdFechar({}, { detectarJogo: () => (n++ === 0 ? { abertos: ['LeagueClientUx.exe'], verificado: true } : { abertos: [], verificado: true }), fecharCliente: () => {} });
+    assert.deepEqual(r.fechados, ['LeagueClientUx.exe']);
+  });
+  test('ja fechado', () => {
+    assert.equal(L.cmdFechar({}, { detectarJogo: semJogo }).jaFechado, true);
+  });
+  test('nao conseguiu fechar: codigo 2', () => {
+    assert.throws(() => L.cmdFechar({}, { detectarJogo: comJogo, fecharCliente: () => {} }), (e) => e.codigo === 2);
+  });
+});

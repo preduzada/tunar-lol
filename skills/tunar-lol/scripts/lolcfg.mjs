@@ -1051,6 +1051,7 @@ Comandos:
   aplicar --plano plano.json --confirmar      escreve (recusa com jogo aberto; faz backup; trava o JSON)
   restaurar [--pasta X]                       lista backups
   restaurar --backup AAAAMMDD-HHMMSS|ultimo   restaura um backup (faz backup do estado atual antes)
+  fechar                                      fecha o cliente do LoL (nunca uma partida em andamento)
   travar | destravar [--pasta X]              liga/desliga somente leitura no PersistedSettings.json
   atualizar                                   patch atual (ddragon) e URL das notas
 
@@ -1115,6 +1116,29 @@ export function parseArgs(argv) {
   return opts;
 }
 
+// ---------------------------------------------------------------- fechar cliente
+// Fecha so o cliente (LeagueClient*). Partida em andamento (League of Legends.exe) NUNCA e fechada:
+// sair no meio do jogo da punicao por abandono.
+export const PROCESSOS_CLIENTE = ['LeagueClientUx.exe', 'LeagueClientUxRender.exe', 'LeagueClient.exe'];
+export function fecharClienteWin() {
+  for (const nome of PROCESSOS_CLIENTE) {
+    try { execFileSync(exeSistema('taskkill'), ['/IM', nome, '/T', '/F'], { windowsHide: true, stdio: 'ignore' }); } catch { /* nao estava aberto */ }
+  }
+}
+export function cmdFechar(opts = {}, deps = {}) {
+  const detectar = deps.detectarJogo || detectarJogoAberto;
+  const antes = detectar();
+  if (!antes.verificado) throw new LolErro('nao consegui verificar os processos do LoL. Nada foi fechado.', 2, { processos: [] });
+  if (antes.abertos.includes('League of Legends.exe')) {
+    throw new LolErro('partida em andamento: nao vou fechar (daria punicao por abandono). Espere a partida acabar.', 2, { processos: antes.abertos, partida: true });
+  }
+  if (antes.abertos.length === 0) return { ok: true, fechados: [], jaFechado: true };
+  (deps.fecharCliente || (process.platform === 'win32' ? fecharClienteWin : () => {}))();
+  const depois = detectar();
+  if (depois.abertos.length) throw new LolErro(`nao consegui fechar: ${depois.abertos.join(', ')}. Feche pela bandeja do Windows.`, 2, { processos: depois.abertos });
+  return { ok: true, fechados: antes.abertos, jaFechado: false };
+}
+
 export async function executar(argv, deps = {}) {
   const opts = parseArgs(argv);
   const cmd = opts._[0];
@@ -1129,6 +1153,10 @@ export async function executar(argv, deps = {}) {
     case 'restaurar': {
       const r = cmdRestaurar(opts, deps);
       return { codigo: r.ok ? 0 : 1, saida: r, msg: r.restaurado ? `restaurado ${r.restaurado}.` : `${r.backups.length} backup(s).` };
+    }
+    case 'fechar': {
+      const r = cmdFechar(opts, deps);
+      return { codigo: 0, saida: r, msg: r.jaFechado ? 'LoL ja estava fechado.' : `fechado: ${r.fechados.join(', ')}.` };
     }
     case 'travar': return { codigo: 0, saida: cmdTravar(opts, true), msg: 'JSON travado (somente leitura).' };
     case 'destravar': return { codigo: 0, saida: cmdTravar(opts, false), msg: 'JSON destravado.' };

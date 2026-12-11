@@ -14,7 +14,7 @@ O Claude entrevista você (rota, campeões, monitor, mouse, o que incomoda), lê
 - Mapa de risco de ban com provas: ele recusa o que é proibido.
 
 ## Instalar
-Cole no Claude Code o texto de [PROMPT-INSTALACAO.md](PROMPT-INSTALACAO.md). Ou rode:
+Cole no Claude Code o bloco de [PROMPT-INSTALACAO.md](PROMPT-INSTALACAO.md): ele instala e já começa a configurar. Ou rode:
 
 ```
 claude plugin marketplace add https://github.com/preduzada/tunar-lol.git
@@ -27,7 +27,7 @@ Requisitos: Windows, Node.js 18+, Claude Code.
 Numa sessão nova, peça: "configura meu LoL".
 
 ## Script
-`skills/tunar-lol/scripts/lolcfg.mjs` (Node, sem dependências): `localizar`, `ler`, `aplicar --plano` (simulação; `--confirmar` grava), `restaurar`, `travar`, `destravar`, `atualizar`. Testes: `node --test` dentro de `scripts/`.
+`skills/tunar-lol/scripts/lolcfg.mjs` (Node, sem dependências): `localizar`, `ler`, `fechar`, `aplicar --plano` (simulação; `--confirmar` grava), `restaurar`, `travar`, `destravar`, `atualizar`. Testes: `node --test` dentro de `scripts/`.
 
 Base de conhecimento: dezembro de 2026, patch 26.24. A skill confere o patch atual antes de começar.
 

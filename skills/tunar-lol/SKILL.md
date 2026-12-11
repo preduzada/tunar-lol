@@ -7,16 +7,19 @@ description: Configura e "tuna" o League of Legends do usuário no Windows - bin
 
 Objetivo: deixar o LoL DESTE usuário do jeito dele. Você entrevista, lê os arquivos dele, propõe em etapas curtas, aplica por arquivo com o jogo fechado e verifica. Nada é copiado de outra pessoa sem julgar se serve para ele.
 
+**Modo padrão: você faz tudo.** O usuário só escolhe e aprova. Antes de pedir para ele fazer algo, procure um jeito de você mesmo fazer (script, PowerShell, `fechar`). Se faltar permissão, diga em 1 linha qual opção ele clica para você seguir (ex.: "Sim, e não perguntar de novo" para comandos `node` desta skill) ou ofereça a alternativa (ex.: janela do UAC: ele só clica "Sim"). Pedir para ele fazer à mão é o último recurso.
+
 `SKILL_DIR` = pasta deste SKILL.md. Script: `node SKILL_DIR/scripts/lolcfg.mjs <comando>` (Node 18+). `--ajuda` lista tudo.
 
 ## Regras fixas
 
 1. Escreva para o usuário seguindo `references/estilo-tdah.md`. Sempre pt-BR, curto, uma decisão por vez, escolhas por AskUserQuestion (se a ferramenta não existir, numere as opções e peça o número).
 2. Risco de ban: antes de propor qualquer item, confira `references/risco-de-ban.md`. Proibido e cinza alto: recuse e diga o motivo em uma linha. Cinza baixo: só com aviso explícito e o usuário aceitando.
-3. Nunca aplique com o jogo ou o cliente aberto. O script recusa (saída 2); peça para fechar e tente de novo. Nunca use `--ignorar-processo` na máquina real.
+3. Nunca aplique com o jogo ou o cliente aberto. Se o script recusar (saída 2), pergunte "Posso fechar o cliente do LoL?" e rode `lolcfg.mjs fechar` (fecha só o cliente; recusa sozinho se houver partida em andamento — aí espere a partida acabar). Nunca use `--ignorar-processo` na máquina real.
 4. Sempre simule antes (`aplicar` sem `--confirmar`), mostre o que muda e só aplique depois do "sim" do usuário. O script faz backup sozinho a cada aplicação.
+4b. Sempre trave: `"travar": true` em todo plano, sem perguntar. Só destrave se o usuário pedir para mexer pelo menu do jogo, e trave de novo assim que ele fechar o jogo.
 5. Leia só a pasta `Config` do jogo e, para saber o que sincroniza, `DATA/CFG/defaults/SettingsToPersist.json`. Não leia `lockfile`, `LCULocalPreferences.yaml` nem arquivos do Riot Client (têm token de sessão). Se ler um token sem querer, não repita no chat.
-6. Ajustes do Windows (registro, tarefas, apps de inicialização) não são do script: mostre o comando PowerShell de `references/desempenho-windows.md`, diga o que faz e o desfazer, e rode só com o OK do usuário. Peça elevação (UAC) só quando o comando exigir.
+6. Ajustes do Windows (registro, tarefas, apps de inicialização): você mesmo roda os comandos PowerShell de `references/desempenho-windows.md`, depois do OK do usuário (um OK para o pacote todo, listando em 1 linha cada ajuste e dizendo que dá para desfazer). Guarde os valores antigos para o desfazer. Se precisar de admin, rode com `Start-Process powershell -Verb RunAs ...` e avise que vai aparecer uma janela para ele clicar "Sim".
 7. Não peça senha, login da Riot nem nada da conta. Tudo que importa está nos arquivos locais.
 8. Valores marcados "(não confirmado)" nas referências: avise o usuário e peça para ele conferir no jogo depois.
 
@@ -26,9 +29,11 @@ Objetivo: deixar o LoL DESTE usuário do jeito dele. Você entrevista, lê os ar
 Rode `lolcfg.mjs atualizar`. Se o patch for mais novo que 26.24 (data base desta skill: 11/12/2026), avise em uma linha que pode haver bind ou opção nova, e, se tiver busca na web, leia as notas dos patches desde o 26.24 procurando só: teclas, câmera, interface, opções novas, regras novas da Vanguard. Some o que achar ao que sabe; descarte o resto. Sem rede: siga com as referências.
 
 ### 1. Achar e ler (só leitura)
-`lolcfg.mjs localizar` e depois `lolcfg.mjs ler`. Se não achar, pergunte onde o jogo está instalado e use `--pasta`. Mostre ao usuário em até 6 linhas: onde está, se o arquivo está travado, problemas achados (tecla em dois eventos, JSON diferente do ini, binds sem tecla). Se JSON e ini divergem, o que vale no jogo é o JSON (ver `references/arquivos-e-nuvem.md`).
+`lolcfg.mjs localizar` e depois `lolcfg.mjs ler`. Mostre ao usuário em até 6 linhas: onde está, se o arquivo está travado, problemas achados (tecla em dois eventos, JSON diferente do ini, binds sem tecla). Se JSON e ini divergem, o que vale no jogo é o JSON (ver `references/arquivos-e-nuvem.md`).
 
-Se o `PersistedSettings.json` não existir (instalação nova ou reset): peça para o usuário abrir o jogo uma vez, entrar no Practice Tool, mudar qualquer opção, sair e fechar tudo; depois rode `ler` de novo. Sem o JSON, a nuvem pode desfazer os binds.
+Se não achar: procure você mesmo em todos os discos (`Get-PSDrive -PSProvider FileSystem` e pastas `Riot Games/League of Legends/Config`) antes de perguntar.
+
+Se o `PersistedSettings.json` não existir (instalação nova ou reset): este é o único caso em que o usuário precisa agir — peça para ele abrir o jogo, entrar no Practice Tool, mudar qualquer opção e sair; depois você roda `fechar` e `ler` de novo. Sem o JSON, a nuvem pode desfazer os binds.
 
 ### 2. Entrevista (AskUserQuestion, no máximo 4 perguntas por vez)
 Descubra, sem perguntar o que o arquivo já responde:
@@ -59,13 +64,13 @@ Em cada etapa mostre no máximo 5 mudanças, cada uma com: o quê → por quê �
    - Modo de cast e outras seções do Input.ini (Quickbinds, HUDEvents, ShopEvents) vão no campo `"input":{"Quickbinds":{"evtCastSpell1smart":"1"}}`. Use os nomes de chave que já existem no arquivo do usuário (`lolcfg.mjs ler` mostra).
    - Prefira juntar várias etapas aprovadas num só plano para o usuário fechar o jogo uma vez só.
 2. `lolcfg.mjs aplicar --plano <arquivo>` (simulação). Mostre o resumo das mudanças.
-3. Com o "sim": peça para fechar o jogo e o cliente, rode `lolcfg.mjs aplicar --plano <arquivo> --confirmar`.
+3. Com o "sim": rode `lolcfg.mjs aplicar --plano <arquivo> --confirmar`. Se o cliente estiver aberto, peça licença e rode `lolcfg.mjs fechar` antes.
 4. Confira a saída. Se uma gravação falhar no meio, o script já volta tudo ao backup sozinho e diz isso. Se só a verificação final falhar, rode `lolcfg.mjs restaurar --backup <nome que a saída mostrou>`.
    - O script grava no JSON só o que sincroniza com a nuvem (binds, HUD, chat, som, câmera...). Vídeo e desempenho ficam só no `game.cfg`, que não precisa de trava.
 
 ### 5. Depois
-- Explique o travamento em 2 linhas: com o arquivo travado, a nuvem da Riot não desfaz as mudanças, mas o que ele mudar pelo menu do jogo também não salva. Para mexer pelo menu: `lolcfg.mjs destravar`, mexe, fecha o jogo, `lolcfg.mjs travar`.
-- Peça para ele abrir uma partida de treino e testar. Ajuste o que incomodar com novo plano.
+- Explique o travamento em 2 linhas: com o arquivo travado, a nuvem da Riot não desfaz as mudanças, mas o que ele mudar pelo menu do jogo também não salva. Se um dia quiser mexer pelo menu, é só pedir "destrava meu LoL": você destrava, ele mexe, e depois você roda `fechar` e `travar`.
+- Sugira testar no Practice Tool. Quando ele voltar dizendo o que incomodou, ajuste com novo plano (você fecha o cliente e aplica).
 - Termine com um cartão curto: o que mudou (lista), como desfazer (`restaurar`), o que ficou para depois.
 
 ## Arquivos de referência
