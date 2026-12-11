@@ -1,0 +1,10 @@
+{
+  "name": "tunar-lol",
+  "displayName": "Tunar LoL",
+  "description": "O Claude configura o seu League of Legends com você: binds, câmera, FPS, truques limpos, configs de pro adaptadas e ajustes do Windows, com backup e sem risco de ban. Em português do Brasil.",
+  "author": { "name": "tunar-lol contributors" },
+  "homepage": "https://github.com/preduzada/tunar-lol",
+  "repository": "https://github.com/preduzada/tunar-lol",
+  "license": "MIT",
+  "keywords": ["league-of-legends", "lol", "binds", "config", "pt-br"]
+}

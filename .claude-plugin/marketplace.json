@@ -1,0 +1,12 @@
+{
+  "name": "tunar-lol",
+  "owner": { "name": "tunar-lol contributors" },
+  "metadata": { "description": "Skill do Claude Code que configura o League of Legends do jogador, em português do Brasil." },
+  "plugins": [
+    {
+      "name": "tunar-lol",
+      "source": "./",
+      "description": "Configura binds, câmera, FPS, interface e Windows para o LoL, entrevistando o jogador, com backup e sem risco de ban."
+    }
+  ]
+}

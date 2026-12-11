@@ -1,0 +1,172 @@
+{
+    "description": "Arquivo de exemplo ficticio para testes. Formato igual ao gerado pelo jogo.",
+    "files": [
+        {
+            "name": "Game.cfg",
+            "sections": [
+                {
+                    "name": "General",
+                    "settings": [
+                        {
+                            "name": "CfgVersion",
+                            "value": "99.1.123.4567"
+                        },
+                        {
+                            "name": "WindowMode",
+                            "value": "0"
+                        },
+                        {
+                            "name": "Width",
+                            "value": "1920"
+                        },
+                        {
+                            "name": "Height",
+                            "value": "1080"
+                        },
+                        {
+                            "name": "EnableTargetedAttackMove",
+                            "value": "0"
+                        }
+                    ]
+                },
+                {
+                    "name": "HUD",
+                    "settings": [
+                        {
+                            "name": "CameraLockMode",
+                            "value": "0"
+                        },
+                        {
+                            "name": "ShowAllChannelChat",
+                            "value": "0"
+                        },
+                        {
+                            "name": "MinimapScale",
+                            "value": "1.0000"
+                        }
+                    ]
+                },
+                {
+                    "name": "Performance",
+                    "settings": [
+                        {
+                            "name": "FrameCapType",
+                            "value": "4"
+                        },
+                        {
+                            "name": "ShadowQuality",
+                            "value": "2"
+                        },
+                        {
+                            "name": "EnableHUDAnimations",
+                            "value": "1"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Input.ini",
+            "sections": [
+                {
+                    "name": "GameEvents",
+                    "settings": [
+                        {
+                            "name": "evntPlayerPing",
+                            "value": "[Alt][Button 1],[g]"
+                        },
+                        {
+                            "name": "evtCastSpell1",
+                            "value": "[q]"
+                        },
+                        {
+                            "name": "evtCastSpell2",
+                            "value": "[w]"
+                        },
+                        {
+                            "name": "evtCastSpell3",
+                            "value": "[e]"
+                        },
+                        {
+                            "name": "evtCastSpell4",
+                            "value": "[r]"
+                        },
+                        {
+                            "name": "evtCastAvatarSpell1",
+                            "value": "[d]"
+                        },
+                        {
+                            "name": "evtCastAvatarSpell2",
+                            "value": "[f]"
+                        },
+                        {
+                            "name": "evtUseItem4",
+                            "value": "[4]"
+                        },
+                        {
+                            "name": "evtUseVisionItem",
+                            "value": "[4]"
+                        },
+                        {
+                            "name": "evtChampMasteryDisplay",
+                            "value": "[Q]"
+                        },
+                        {
+                            "name": "evtShowScoreBoard",
+                            "value": "[Tab]"
+                        },
+                        {
+                            "name": "evtCameraLockToggle",
+                            "value": "[y]"
+                        },
+                        {
+                            "name": "evtSelectSelf",
+                            "value": "[F1],[<Unbound>]"
+                        },
+                        {
+                            "name": "evtSelectAlly1",
+                            "value": "[F2]"
+                        },
+                        {
+                            "name": "evtLevelSpell1",
+                            "value": "[Ctrl][q]"
+                        },
+                        {
+                            "name": "evtToggleMinionHealthBars",
+                            "value": "[<Unbound>]"
+                        },
+                        {
+                            "name": "evtOpenShop",
+                            "value": "[p]"
+                        },
+                        {
+                            "name": "evtPetMoveClick",
+                            "value": "[Button 4],[`]"
+                        },
+                        {
+                            "name": "evtShowCharacterMenu",
+                            "value": "[c]"
+                        },
+                        {
+                            "name": "evtEmoteDance",
+                            "value": "[Ctrl][3]"
+                        }
+                    ]
+                },
+                {
+                    "name": "Quickbinds",
+                    "settings": [
+                        {
+                            "name": "evtCastSpell1smart",
+                            "value": "1"
+                        },
+                        {
+                            "name": "evtCastSpell2smart",
+                            "value": "0"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
